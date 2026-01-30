@@ -1,6 +1,8 @@
 # My Faderpunk Development Notes
 
-This is my own developer notes, gotchas list, reminders etc for developing on the [ATOV Faderpunk](https://faderpunk.cv/)
+This is my own developer notes, gotchas list, reminders etc for developing on the [ATOV Faderpunk](https://faderpunk.cv/).
+
+Host - specific commands and instructions are for developing on MacOS.
 
 ## Faderpunk Basics
 
@@ -48,16 +50,139 @@ Install extensions:
 * rust-analyzer
 * Raspberry Pi Pico
 
+## Faderpunk Debug Setup
 
+Faderpunk is a heavily disguised Raspberry Pi Pico 2350. So you need a [Raspberry Pi Debug Probe](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) to help flash dev firmware directly from `cargo run --release` commands and to see logged info! statements.
 
+### Debug Hardware Setup
 
-## Questions. Questions That Need Answering
+Unscrew the FP front plate, carefully turn the panel upside down, then wire the debug probe to the Faderpunk as shown in the diagram below. 
+Note: Arthur | ATOV [said on discord](https://discord.com/channels/1047508145498509372/1425791895593947177/1462101464171417794) that "Looking at it again the silkscreen is wrong actually". So double-check in case they fix it in future hardware revisions.
+
+<img width="1511" height="1181" alt="image" src="https://github.com/user-attachments/assets/318fd490-48c0-4f1c-932e-6cc6cd250325" />
+
+Debug wiring:
+1. Computer to Faderpunk USB, as usual (for power, connection to Configurator, MIDI out etc)
+2. Computer to Debug Probe USB
+3. Debug Probe 'D' port to Faderpunk serial debug header (see photo). **Be very careful to push the female connectors onto the male pins on the FP as far as they will go .. I think I hadn't pushed them in far enough and I didn't get a debug connection.**
+
+On the computer, install:
+* probe-rs (`brew install probe-rs`)
+
+To check connection to the Debug Probe, and its connection to Faderpunk, run probe-rs info then you should see this (the "Probing target via SWD" takes a few seconds before it returns the results):
+
+```
+✗ probe-rs info
+Probing target via JTAG
+-----------------------
+
+Error while probing target: The protocol 'JTAG' could not be selected.
+
+Caused by:
+    The probe does not support the JTAG protocol.
+Probing target via SWD
+----------------------
+
+ARM Chip with debug port Default:
+
+Debug Port: DPv3, MINDP, Designer: ARM Ltd
+├── 0x2000 Memory Access Port v2 (Coresight Component)
+│   ├── 0xe00ff000 ROM Table (Class 1), Designer: ARM Ltd
+│   ├── 0xe000e000 Processor debug architecture (ARMv8-M) (Coresight Component)
+│   │   └── CPUID
+│   │       ├── IMPLEMENTER: ARM Ltd
+│   │       ├── VARIANT: 1
+│   │       ├── PARTNO: Cortex-M33
+│   │       └── REVISION: 0
+│   ├── 0xe0001000 DWT architecture (Coresight Component)
+│   ├── 0xe0002000 FPB architecture (Coresight Component)
+│   ├── 0xe0000000 ITM architecture (Coresight Component)
+│   ├── 0xe0041000 ETM architecture (Coresight Component)
+│   └── 0xe0042000 CTI architecture (Coresight Component)
+├── 0x4000 Memory Access Port v2 (Coresight Component)
+│   ├── 0xe00ff000 ROM Table (Class 1), Designer: ARM Ltd
+│   ├── 0xe000e000 Processor debug architecture (ARMv8-M) (Coresight Component)
+│   │   └── CPUID
+│   │       ├── IMPLEMENTER: ARM Ltd
+│   │       ├── VARIANT: 1
+│   │       ├── PARTNO: Cortex-M33
+│   │       └── REVISION: 0
+│   ├── 0xe0001000 DWT architecture (Coresight Component)
+│   ├── 0xe0002000 FPB architecture (Coresight Component)
+│   ├── 0xe0000000 ITM architecture (Coresight Component)
+│   ├── 0xe0041000 ETM architecture (Coresight Component)
+│   └── 0xe0042000 CTI architecture (Coresight Component)
+├── 0x6000 SoC-600 Timestamp Generator (Core Link / Prime Cell / System component)
+├── 0x7000 SoC-600 ATB Funnel (Coresight Component)
+├── 0x8000 SoC-600 TPIU    (Coresight Component)
+├── 0x9000 CTI architecture (Coresight Component)
+└── 0x0000 RP235x CoreSight ROM (Coresight Component)
+```
+
+If you see this, it means the connection between the Debug Probe and Faderpunk is not correct (double check colour wiring and pin connections):
+
+```
+Probing target via JTAG
+-----------------------
+
+Error while probing target: The protocol 'JTAG' could not be selected.
+
+Caused by:
+    The probe does not support the JTAG protocol.
+Probing target via SWD
+----------------------
+
+Error showing ARM chip information for Debug Port Default: An error occurred in the communication with an access port or debug port.
+...
+```
+
+### Debugging
+
+When working on the code for a Faderpunk app, you build and load onto the FP hardware from the faderpunk/ sub-folder of your working copy of the FP git repo:
+
+```bash
+cd <faderpunk repo root>
+cd faderpunk
+cargo run --release
+```
+
+If you see output like this from the cargo run --release command after it has successfully built the binary, there is something wrong with the connection between the Debug Probe and the Faderpunk - see above.
+
+```
+   Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+     Running `probe-rs run --chip RP235x /Users/richardsmith/Projects/faderpunk/target/thumbv8m.main-none-eabihf/release/faderpunk`
+Error: Connecting to the chip was unsuccessful.
+
+Caused by:
+    0: An ARM specific error occurred.
+    1: An error occurred in the communication with an access port or debug port.
+    2: Target device did not respond to request.
+```
+
+If everything is OK (code compiled OK and connections all OK), you will the cargo run --release command show "Wiping" then "Installing" progress meters, then it will start running the FP firmware (and your app if you already had it configured in the current app layout):
+
+```
+   Running `probe-rs run --chip RP235x /Users/xxxxxx/Projects/faderpunk/target/thumbv8m.main-none-eabihf/release/faderpunk`
+      Erasing ✔ 100% [####################] 600.00 KiB @  65.42 KiB/s (took 9s)
+  Programming ✔ 100% [####################] 600.00 KiB @  33.48 KiB/s (took 18s)                                                                                         Finished in 27.21s
+0.579200 [DEBUG] SET_CONFIGURATION: configured (embassy_usb embassy-usb-0.5.1/src/lib.rs:530)
+```
+
+Keep this console open; it will print any ```info!``` logs generated by your app code.
+
+### Using the Faderpunk Configurator
+
+**GOTCHA:** If you building an app forked from the repo's develop branch, **YOU MUST** use the beta configurator: https://faderpunk.io/beta/
+
+If you try to use the normal configurator, it will not connect (stuck on "Connect Device" page, and possibly screw up the Faderpunk runtime .. you may have to turn everything off(?) and on again to get a clean start and then use the beta configurator.
+
+## Questions Questions That Need Answering
 
 List of questions about the firmware as I encounter them. If and when I get answers, I will include the answers elsewhere here.
 
 | # | Question | Answers |
 | - | -------- | ------- |
-| 1 | How to output logs in libfp code? |         |
+| Q1 | How to output logs in libfp code? |         |
 
 ## References
 
