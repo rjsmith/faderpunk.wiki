@@ -184,6 +184,7 @@ List of questions about the firmware as I encounter them. If and when I get answ
 | - | -------- | ------- |
 | Q1 | How to output logs in libfp code? |         |
 | Q2 | Is it possible to use VSCode debugger / GDB to set breakpoints etc? |  |
+| Q3 | How to offset a Note variable by <n> semitones? | |
 
 ## References
 
