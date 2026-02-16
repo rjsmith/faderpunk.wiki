@@ -30,8 +30,15 @@ then:
 
 **This does not work in the libfp crate**
 
+### Logging in Unit Tests in libfp
+You can write and run Rust unit tests in any code in the **libfp** library crate. However, because it is defined with `no_std`, you can't use normal `std` `println!` macros to log out info whilst debugging your code. You also cannot use the `info!` macros because they only work on the Pi target hardware. 
 
+So far, the only way I have found to add temporary log statements in unit tested code in libfp, is to use `panic!` statements:
 
+```
+panic!("length {}, density_for_lut {}, (length - 1) * 32 + density_for_lut {}", length, density_for_lut, address);
+```
+Of course, this has the serious side effect of immediately stopping your program execution. 
 
 ### App storage vs local vs "global"
 Apps can declare a scene-specific "storage" struct, which is saved and loaded into non-volatile "fram" memory. These are saved and restored when you save and switch Scenes.
