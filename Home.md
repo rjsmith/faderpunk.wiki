@@ -30,15 +30,64 @@ then:
 
 **This does not work in the libfp crate**
 
-### Logging in Unit Tests in libfp
+### Logging in libfp
 You can write and run Rust unit tests in any code in the **libfp** library crate. However, because it is defined with `no_std`, you can't use normal `std` `println!` macros to log out info whilst debugging your code. You also cannot use the `info!` macros because they only work on the Pi target hardware. 
 
-So far, the only way I have found to add temporary log statements in unit tested code in libfp, is to use `panic!` statements:
+**Solution: Use conditional compilation for logging in no_std**
 
+Add the log crate to your dependencies:
+
+libfp/Cargo.toml
 ```
-panic!("length {}, density_for_lut {}, (length - 1) * 32 + density_for_lut {}", length, density_for_lut, address);
+[dependencies]
+log = { version = "0.4", default-features = false }
+# ... your other dependencies ...
 ```
-Of course, this has the serious side effect of immediately stopping your program execution. 
+The log crate is no_std compatible. Then in your library code, use logging macros normally:
+
+libfp/src/lib.rs
+```
+#![no_std]
+
+use log::{debug, info, warn};
+
+// ... rest of your code ...
+```
+
+For unit tests, add env_logger to dev-dependencies to capture and display the logs:
+
+libfp/Cargo.toml
+```
+[dev-dependencies]
+env_logger = "0.11"
+```
+
+Then in your test file, initialize the logger once:
+
+libfp/src/lib.rs
+```
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn init_logger() {
+        let _ = env_logger::builder().is_test(true).try_init();
+    }
+```
+
+Run tests with:
+
+bash
+```
+RUST_LOG=debug cargo test -- --nocapture
+```
+
+Why this works:
+
+* The log crate is just a facade—it's no_std compatible and doesn't require allocator
+* env_logger is only compiled for tests (in [dev-dependencies])
+* When tests run, they execute in std context, so env_logger can actually output the logs
+* When the library is used in embedded code, the log calls become no-ops (unless you provide another logger implementation)
 
 ### App storage vs local vs "global"
 Apps can declare a scene-specific "storage" struct, which is saved and loaded into non-volatile "fram" memory. These are saved and restored when you save and switch Scenes.
