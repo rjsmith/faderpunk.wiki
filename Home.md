@@ -49,7 +49,7 @@ libfp/src/lib.rs
 ```
 #![no_std]
 
-use log::{debug, info, warn};
+use log::{warn};
 
 // ... rest of your code ...
 ```
@@ -71,15 +71,30 @@ mod tests {
     use super::*;
 
     fn init_logger() {
-        let _ = env_logger::builder().is_test(true).try_init();
+        // Sets log filter to show all warn (& error) logs.
+        let _ = env_logger::Builder::from_env(Env::default().default_filter_or("warn")).is_test(true).try_init();
     }
+
+    #[test]
+    fn a_test() {
+        init_logger(); // Call this in every test
+        ...
+    }
+```
+
+Then you can add log statements in either the test functions, or in the code under test
+
+```
+   ...
+   warn!("level {}, threshold {}", level, *threshold);
+   ...
 ```
 
 Run tests with:
 
 bash
 ```
-RUST_LOG=debug cargo test -- --nocapture
+cargo test -- --nocapture
 ```
 
 Why this works:
