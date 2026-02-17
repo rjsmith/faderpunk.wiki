@@ -94,7 +94,7 @@ Run tests with:
 
 bash
 ```
-cargo test -- --nocapture
+RUST_LOG=debug cargo test --package libfp --lib -- fp_grids_lib::pattern_generator::tests::test_evaluate_drums --exact --nocapture
 ```
 
 Why this works:
