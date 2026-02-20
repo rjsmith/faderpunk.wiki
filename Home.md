@@ -124,6 +124,12 @@ When an app instance is (re-)spawned, the firmware creates the app instance and 
 
 Any running app instance state that is not stored (in an app's &ManagedStorage storage) will be lost when the replacement instance is spawned by the firmware.
 
+From @Chris | ATOV ([discord](https://discord.com/channels/1047508145498509372/1425791895593947177/1474420335582642277)):
+
+>Yes it will be re-spawned
+That was a conscious decision as  it makes a whole lot of things a whole lot easier and we don’t really need real time changes in most apps
+It’s only the state that is not stored that gets lost
+
 ## Rust Stuff
 
 ## Visual Studio Setup
