@@ -113,6 +113,17 @@ From Chris | ATOV ([discord](https://discord.com/channels/1047508145498509372/14
 
 > You should not copy storage variables into globals if it’s not necessary. I know this is done a few times in apps but don’t do it 🙂. If you can get away without a global, just use the storage directly. Keep in mind that you probably don’t want to store too often (that’s what we call save).
 
+### App Lifecycle
+
+The firmware will teardown and re-spawn an app in the current layout when:
+* Faderpunk is powered on
+* App instance is added to a layout
+* An App' instance's configuration is changed by a user clicking "Save" on an app's Device Configuration panel
+
+When an app instance is (re-)spawned, the firmware creates the app instance and calls it's run() function.
+
+Any running app instance state that is not stored (in an app's &ManagedStorage storage) will be lost when the replacement instance is spawned by the firmware.
+
 ## Rust Stuff
 
 ## Visual Studio Setup
@@ -257,20 +268,12 @@ e.g. (original code that replaced root cause error with app-level error is comme
         let payload_len = out.len();
 ```
 
-
-### Using the Faderpunk Configurator
-
-**GOTCHA:** If you building an app forked from the repo's develop branch, **YOU MUST** use the beta configurator: https://faderpunk.io/beta/
-
-If you try to use the normal configurator, it will not connect (stuck on "Connect Device" page, and possibly screw up the Faderpunk runtime .. you may have to turn everything off(?) and on again to get a clean start and then use the beta configurator.
-
 ## Questions Questions That Need Answering
 
 List of questions about the firmware as I encounter them. If and when I get answers, I will include the answers elsewhere here.
 
 | # | Question | Answers |
 | - | -------- | ------- |
-| Q1 | How to output logs in libfp code? |         |
 | Q2 | Is it possible to use VSCode debugger / GDB to set breakpoints etc? |  |
 | Q3 | How to offset a Note variable by <n> semitones? | |
 
