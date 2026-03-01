@@ -134,7 +134,7 @@ It’s only the state that is not stored that gets lost
 
 To build and run the web Configurator locally:
 
-(make sure you have a Node version installed on your machine at least 18.4)
+(make sure you have `pnpm` and a Node version installed on your machine at least 18.4)
 
 ```
 cd <faderpunk repo root>
@@ -144,9 +144,11 @@ pnpm install
 pnpm dev
 ```
 
+See the Configurator README for more details.
+
 ### App Manual Entry
 
-Add or edit app manual entries in the ```src/components/ManualTab.tsx``` module.
+Add or edit app manual entries in the ```<root>/configurator/src/components/ManualTab.tsx``` module.
 
 
 ## Rust Stuff
