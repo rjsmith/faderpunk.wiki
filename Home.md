@@ -130,7 +130,7 @@ From @Chris | ATOV ([discord](https://discord.com/channels/1047508145498509372/1
 That was a conscious decision as  it makes a whole lot of things a whole lot easier and we don’t really need real time changes in most apps
 It’s only the state that is not stored that gets lost
 
-### Configurator
+## Configurator
 
 To build and run the web Configurator locally:
 
