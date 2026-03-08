@@ -69,6 +69,7 @@ libfp/src/lib.rs
 #[cfg(test)]
 mod tests {
     use super::*;
+    use env_logger::Env;
 
     fn init_logger() {
         // Sets log filter to show all warn (& error) logs.
