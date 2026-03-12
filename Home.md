@@ -131,6 +131,19 @@ From @Chris | ATOV ([discord](https://discord.com/channels/1047508145498509372/1
 That was a conscious decision as  it makes a whole lot of things a whole lot easier and we don’t really need real time changes in most apps
 It’s only the state that is not stored that gets lost
 
+### Clock Events
+This is the sequence of Clock:: events  driven from an external MIDI Clock source (ticks of the app.use_clock() ticker shown in square brackets):
+
+1. [0] ClockEvent::Reset
+2. [1] ClockEvent::Start
+3. [1] ClockEvent::Tick
+4. [2] ClockEvent::Tick
+...
+5. [187] ClockEvent::Tick
+6. [187] ClockEvent::Stop 
+
+
+
 ## Configurator
 
 To build and run the web Configurator locally:
