@@ -121,9 +121,7 @@ The firmware will teardown and re-spawn an app in the current layout when:
 * App instance is added to a layout
 * An App' instance's configuration is changed by a user clicking "Save" on an app's Device Configuration panel
 
-When an app instance is (re-)spawned, the firmware creates the app instance and calls it's run() function.
-
-Any running app instance state that is not stored (in an app's &ManagedStorage storage) will be lost when the replacement instance is spawned by the firmware.
+When an app instance is (re-)spawned, the firmware creates the app instance and calls it's run() function. If the global clock is running, the app will start and can update its internal state from the ManagedStorage state (as itr was just before the config change happened). 
 
 From @Chris | ATOV ([discord](https://discord.com/channels/1047508145498509372/1425791895593947177/1474420335582642277)):
 
