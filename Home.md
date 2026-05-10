@@ -108,7 +108,7 @@ Why this works:
 ### App storage vs local vs "global"
 Apps can declare a scene-specific "storage" struct, which is saved and loaded into non-volatile "fram" memory. These are saved and restored when you save and switch Scenes.
 
-Apps can also create a "global" thread-safe variable using `app.make_global()`. Use this for sharing mutable state across multiple embassy Futures.
+Apps can also create globa" thread-safe variables using `app.make_global()`. Use this for sharing mutable state across multiple embassy Futures.
 
 From Chris | ATOV ([discord](https://discord.com/channels/1047508145498509372/1425791895593947177/1465829224085459097)):
 
