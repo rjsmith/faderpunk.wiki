@@ -186,6 +186,7 @@ Debug wiring:
 1. Computer to Faderpunk USB, as usual (for power, connection to Configurator, MIDI out etc)
 2. Computer to Debug Probe USB
 3. Debug Probe 'D' port to Faderpunk serial debug header (see photo). **Be very careful to push the female connectors onto the male pins on the FP as far as they will go .. I think I hadn't pushed them in far enough and I didn't get a debug connection.**
+4 Once you have tested the connection, I carefully put the faderpunk case back on; the probe wires are thin enough that you can thread them through the edge of the case. I've now had it perma-wired like this for a few months in my home studio, seems to be fine.
 
 On the computer, install:
 * probe-rs (`brew install probe-rs`)
