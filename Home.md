@@ -18,6 +18,15 @@ I would recommend to split your app code into:
 1. first write the core algorithm logic implemented in core no_std Rust as importable modules in the libfp crate. Any information required from runtime firmware must be passed in as function arguments (e.g. random numbers).  Use Test-Driven-Development and write unit tests.
 2. Create your app code in the [faderpunk/src/apps](https://github.com/ATOVproject/faderpunk/tree/develop/faderpunk/src/apps) folder. Import your app's library code and hook it up to the Faderpunk's parameters, controls and lifecycle events.  Add `info!` macro statements for runtime debugging.
 
+### Rust
+
+Make sure you have latest Rust environment:
+
+```
+rustup --update
+rustc --version
+```
+
 ### Logging
 
 In your faderpunk/src/apps/xxx.rs app module:
